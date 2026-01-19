@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Overlay Bouyak</title>
+  <style>
+    body{margin:0;background:transparent;font-family:Arial;overflow:hidden}
+    #box{
+      position:absolute;left:50%;top:80%;
+      transform:translate(-50%,-50%);
+      width:900px;padding:18px 22px;border-radius:18px;
+      background:rgba(0,0,0,0.65);
+      border:2px solid rgba(180,0,255,0.8);
+      box-shadow:0 0 20px rgba(180,0,255,0.6);
+      display:flex;gap:16px;align-items:center;
+      opacity:0;transition:.35s ease;
+    }
+    #box.show{opacity:1;transform:translate(-50%,-60%)}
+    .img{width:120px;height:120px;border-radius:16px;overflow:hidden}
+    .img img{width:100%;height:100%;object-fit:cover;display:block}
+    .title{font-size:28px;font-weight:800;color:#fff}
+    .sub{font-size:18px;color:rgba(255,255,255,0.85)}
+    .tag{font-size:14px;padding:6px 10px;border-radius:999px;background:rgba(180,0,255,0.25);color:#fff;display:inline-block}
+  </style>
+</head>
+<body>
+
+<div id="box">
+  <div class="img"><img id="img" src="" alt=""></div>
+  <div>
+    <div class="tag">🎰 CALL</div>
+    <div class="title" id="game">---</div>
+    <div class="sub" id="user">Demandé par : ---</div>
+  </div>
+</div>
+
+<script>
+  // ✅ Remplace plus tard par ton URL Worker Cloudflare
+  const API_LAST_URL = "https://TON_WORKER_URL/last";
+
+  let lastTime = 0;
+
+  async function check(){
+    try{
+      const res = await fetch(API_LAST_URL + "?t=" + Date.now());
+      const data = await res.json();
+
+      if(data.time && data.time !== lastTime && data.type === "call"){
+        lastTime = data.time;
+
+        document.getElementById("game").textContent = data.game || "Machine";
+        document.getElementById("user").textContent = "Demandé par : " + (data.user || "inconnu");
+
+        const img = document.getElementById("img");
+        img.src = data.img || "";
+        img.style.display = data.img ? "block" : "none";
+
+        const box = document.getElementById("box");
+        box.classList.add("show");
+
+        setTimeout(()=> box.classList.remove("show"), 7000);
+      }
+    }catch(e){}
+  }
+
+  setInterval(check, 1000);
+</script>
+
+</body>
+</html>
